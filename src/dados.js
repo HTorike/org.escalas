@@ -1,10 +1,10 @@
-//Lista setores recebe apenas os setores cadastrados, começa em branco
+//Função para adição de setores.
+
 let setores = [
 
-]
+];
 
-//O contador do próximo id começa em 1
-let proximoIdSetor = 1
+let proximoIdSetor = 1;
 
 function adicionarSetor(nome) {
     for(let i = 0; i < setores.length; i++) {
@@ -12,8 +12,8 @@ function adicionarSetor(nome) {
             return {
                 erro: " O setor " + nome + " já está cadastrado."
             };            
-        }
-    }
+        };
+    };
 
     let novoSetor = {
         id: proximoIdSetor,
@@ -22,12 +22,47 @@ function adicionarSetor(nome) {
     proximoIdSetor++;
     setores.push(novoSetor);
     return novoSetor;
-}
+};
 
-console.log(adicionarSetor("Pista"))
-console.log(adicionarSetor("Pista"))
-console.log(adicionarSetor("Loja"))
-console.log(adicionarSetor("RH"))
-console.log(adicionarSetor("Financeiro"))
+console.log(adicionarSetor("Pista"));
+console.log(adicionarSetor("Pista"));
+console.log(adicionarSetor("Loja"));
+console.log(adicionarSetor("RH"));
+console.log(adicionarSetor("Financeiro"));
 
-console.log(setores)
+console.log(setores);
+
+//Função para criação de turnos
+
+let turnos = [
+
+];
+
+let proximoIdTurno = 1;
+
+function adicionarTurno(nome, inicio, fim, minimoPorSetor) {
+    for(let i = 0; i <turnos.length; i++) {
+        if(turnos[i].inicio === inicio && turnos[i].fim === fim) {
+            return {
+                erro: "O turno " + nome + " já está cadastrado."
+            };            
+        }
+    };
+
+    let novoTurno = {
+        id: proximoIdTurno,
+        nome: nome,
+        inicio: inicio,
+        fim: fim,
+        minimoPorSetor: minimoPorSetor
+    };
+    proximoIdTurno++;
+    turnos.push(novoTurno);
+    return novoTurno;
+};
+
+console.log(turnos, proximoIdTurno);
+console.log(adicionarTurno("Manhã", "05:16", "14:40", {Pista: 2, Loja: 2, RH: 1, Financeiro: 1}));
+console.log(adicionarTurno("Tarde", "12:36", "22:00", {Pista: 3, Loja: 3, RH: 1, Financeiro: 1}));
+console.log(adicionarTurno("Manhã", "05:16", "14:40", {Pista: 2, Loja: 2, RH: 1, Financeiro: 1}));
+console.log(adicionarTurno("Intermediário", "09:00", "20:00", {Pista: 1, Loja: 1, RH: 1, Financeiro: 1}));
