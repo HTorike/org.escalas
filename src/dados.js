@@ -66,3 +66,28 @@ console.log(adicionarTurno("Manhã", "05:16", "14:40", {Pista: 2, Loja: 2, RH: 1
 console.log(adicionarTurno("Tarde", "12:36", "22:00", {Pista: 3, Loja: 3, RH: 1, Financeiro: 1}));
 console.log(adicionarTurno("Manhã", "05:16", "14:40", {Pista: 2, Loja: 2, RH: 1, Financeiro: 1}));
 console.log(adicionarTurno("Intermediário", "09:00", "20:00", {Pista: 1, Loja: 1, RH: 1, Financeiro: 1}));
+
+//Função para criação de funcionários
+
+let funcionarios = [
+
+]
+
+let proximoIdFuncionario = 1;
+
+function adicionarFuncionario(nomeCompleto, aptidoes, turnoHabitualId) {
+    let turnoEncontrado = false;
+    for (let i = 0; i < turnos.length; i++) {
+        if (turnos[i].id === turnoHabitualId) {
+            turnoEncontrado = true;
+        }
+    };
+    if (turnoEncontrado === false) {
+        return {
+            erro: "O turno habitual informado não existe."
+        };
+    };
+};
+
+console.log(adicionarFuncionario("Ana", ["Pista"], 1));
+console.log(adicionarFuncionario("Bruno", ["Loja"], 99));
