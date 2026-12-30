@@ -1,129 +1,105 @@
-# Organizador de Escalas de Posto
+# ⛽ Gas Station Schedule Organizer — project status
 
-Projeto de estudo em JavaScript para criar escalas de trabalho de postos de combustível, começando pela lógica das regras em JavaScript puro.
+> An app for building work schedules for gas stations, respecting sector qualifications, minimum coverage, and Brazil's 5x2 rest rules.
+> **Current phase:** Phase 0 — pure JavaScript domain logic, no interface and no server yet. The core comes first; interface, API, and database come later, calling the same functions.
+> *Updated on Dec 29, 2026.*
 
-A ideia central é montar a escala de um período respeitando as regras trabalhistas e as necessidades de cada setor e turno. Se uma vaga não puder ser preenchida sem quebrar uma regra, o aplicativo deve mostrar um alerta em vez de fechar a escala em silêncio.
+## 🗺️ Where we are
 
-## Estado atual
+```mermaid
+flowchart LR
+    A[✅ Month schedule map] --> B[✅ Data model]
+    B --> C[✅ Flows and endpoints designed]
+    C --> D[🔨 In-memory registry]
+    D --> E[⏳ Schedule rules]
+    E --> F[⏳ Build the month schedule]
+    F --> G[⏳ Absence coverage]
+    G --> H[🔮 SQLite persistence]
+    H --> I[🔮 API and interface]
+```
 
-- Fase 0: lógica de domínio em JavaScript puro.
-- Nenhuma interface, servidor ou banco de dados por enquanto.
-- Primeira peça em construção: `temAptidao`, em `src/regras.js`.
-- Os demais arquivos da arquitetura serão criados quando suas primeiras funções forem construídas.
+## ✅ Done so far
 
-## Estrutura inicial
+### Design
+- [x] **Month schedule map** — `montarEscalaDoMes` designed top-down, built bottom-up
+- [x] **Data model** — 4 entities: Employee, Sector, Shift, and Assignment
+- [x] **Flowcharts** — register an employee, build the month schedule, absence and coverage
+- [x] **Endpoints designed** from the flows (none exist yet; this is the future API design)
+
+### Code
+- [x] `src/regras.js` — **`temAptidao(funcionario, setor)`** done and tested
+  - Ana with qualifications `["Pista"]` → `true` for `"Pista"`, `false` for `"Loja"`
+- [x] `src/dados.js` — in-memory base started: `setores` list + `proximoIdSetor` counter
+- [x] **`adicionarSetor(nome)`** done and tested
+  - Pista → `{ id: 1, nome: "Pista" }`
+  - Pista again → `{ erro: "O setor Pista já está cadastrado." }`
+  - Loja, RH, Financeiro → ids 2, 3, and 4, with no duplicate Pista
+
+## 🔨 In progress
+
+- [ ] In-memory registry (`src/dados.js`), in this order: **sectors ✅ → shifts → employees**
+  - The order follows dependencies: an employee holds qualifications (sectors) and a habitual shift, so both must exist first to be validated.
+
+## ⏳ Pending — the MVP path
+
+### Registry
+- [ ] `adicionarTurno` — same pattern as sector, with `nome`, `inicio`, `fim`, and `minimoPorSetor`
+- [ ] `adicionarFuncionario` — validates qualifications and habitual shift against existing records
+- [ ] List, search, and deactivate records (`ativo: false`, without erasing history)
+
+### Rules (`src/regras.js`)
+- [ ] `contarDiasTrabalhados` — receives everyone's assignment list plus the employee, returns how many days they worked
+- [ ] `temChoqueDeHorario` — schedule clash check
+- [ ] `respeitaLimiteEFolga` — never more than 5 worked days, mandatory day off after reaching 5
+- [ ] `podeTrabalhar` — combines the rules above into a single answer
+
+### Schedule and coverage
+- [ ] `montarEscalaDoMes` — habitual shift with rotating days off as the base; balance within the shift; move someone to another shift only to close minimum coverage; an unfilled slot becomes an **alert**, never a silent rule violation
+- [ ] Absence coverage — valid candidates respecting qualifications and the 5x2 limits; block anyone who would reach 5 days and is already scheduled the next day
+
+### After the MVP
+- [ ] File/SQLite persistence, keeping the same record shape as the in-memory base
+- [ ] API with the endpoints already designed
+- [ ] Interface, with a company view and, in the future, an employee view
+
+## 🧭 Decisions already made
+
+| Decision | How it works |
+|---|---|
+| Configuration | Sectors, shifts, and minimums are registered by the user; nothing is hardcoded |
+| Qualifications | A list of sector names on the employee, e.g. `["Pista", "Loja"]` |
+| Schedule generation | Combine both: habitual shift + rotating days off, moving someone only when needed and valid |
+| Moving shifts | Balance weekends/hours within the shift; leave the habitual shift only to close minimum coverage |
+| 5x2 in coverage | Never exceed 5 worked days counting the coverage; mandatory day off the next day; block a candidate already scheduled that day |
+| Identity | Every record has its own `id`; names repeat and change, ids do not |
+| Id generation | A per-entity counter that only moves forward and never reuses an id, like database autoincrement |
+| Registry contract | Receives only user-provided data, returns the created record `{ id, ... }`; a duplicate returns `{ erro: "..." }` and stores nothing |
+| Day off | The absence of an assignment that day, not a record of its own |
+
+## ❓ Decisions still open
+
+- [ ] Does an assignment's `dia` start as a day-of-month number or a full date?
+- [ ] Do qualifications store the sector name or the sector `id`?
+- [ ] Does `minimoPorSetor` stay inside Shift or become its own entity?
+
+## ⚠️ Known risks, noted for later
+
+> Review agreement: every piece of code is reviewed for what could break it in the future. These items were identified and **deliberately postponed** to focus on the MVP.
+
+- [ ] **Exact name comparison** — `"pista"`, `"PISTA"`, and `" Pista "` still create duplicates. Designed fix: `trim()` + lowercase comparison on both sides, store the cleaned name.
+- [ ] **Empty or non-text names** — `adicionarSetor("")` and `adicionarSetor(123)` are still accepted. Fix: validate first and return `{ erro: ... }`.
+- [ ] **Accents and inner spaces** — `"Písta"` ≠ `"Pista"`. Future fix: strip accents in the comparison version.
+- [ ] **Persistence** — the list and the id counter must be saved and restored together, or SQLite takes over counting; otherwise ids repeat after a restart.
+
+## 📁 Current structure
 
 ```text
-organizador-de-escalas/
-├── README.md
+org-escalas/
+├── README.md          ✅ map and decisions
+├── STATUS.md          ✅ this file
 └── src/
-    └── regras.js
+    ├── regras.js      ✅ temAptidao
+    └── dados.js       🔨 adicionarSetor done; shifts and employees next
 ```
 
-## Arquitetura planejada
-
-```text
-organizador-de-escalas/
-├── README.md
-├── src/
-│   ├── dados-exemplo.js
-│   ├── regras.js
-│   ├── escala.js
-│   └── cobertura.js
-└── testes/
-    └── exemplos.js
-```
-
-Responsabilidades planejadas:
-
-- `dados-exemplo.js`: empresa, setores, turnos e funcionários fictícios.
-- `regras.js`: perguntas pequenas de sim ou não sobre um funcionário.
-- `escala.js`: montagem do dia, da semana e do mês.
-- `cobertura.js`: faltas, candidatos e aplicação de coberturas.
-- `testes/exemplos.js`: casos de teste executados no console.
-
-## Decisões de desenho
-
-- **Configurável, não fixo:** setores, turnos, horários, mínimos e aptidões são dados cadastrados pelo usuário, não valores fixos no código.
-- **Quantidade de funcionários:** derivada da lista de funcionários com `.length`, sem um campo separado.
-- **Aptidões em lista:** cada funcionário guarda uma lista de nomes de setores, como `["Pista", "Loja"]`. Assim, um setor novo pode entrar sem criar um campo novo no código.
-- **Modelo combinado:** cada funcionário tem um turno habitual com folgas rotativas como base. O aplicativo pode mover alguém para outro turno quando necessário e válido.
-- **Equilíbrio:** fins de semana e horas são equilibrados primeiro dentro do próprio turno. Alguém só é deslocado do turno habitual para fechar a cobertura mínima.
-- **Exceções previstas:** falta coberta por quem estava de folga e hora extra de quem trabalhou de manhã para cobrir ao menos o intervalo da tarde.
-- **Separação de conceitos:** cadastro do funcionário, escala de um dia e ocorrências/exceções são coisas diferentes.
-
-## Cobertura e limite de dias
-
-- Contando o dia da cobertura, um funcionário não pode passar de cinco dias trabalhados.
-- Se a cobertura completar exatamente cinco dias, o dia seguinte deve ser folga obrigatória.
-- Se o funcionário já estiver escalado nesse dia seguinte, ele é bloqueado como candidato à cobertura. O aplicativo não propõe troca automática de folga na primeira versão.
-
-As regras trabalhistas devem continuar parametrizadas e ser verificadas antes de qualquer uso real.
-
-## Regras duras e preferências
-
-Regras que nunca devem ser quebradas:
-
-- aptidão para o setor;
-- ausência de choque de horário;
-- limites de dias e horas;
-- folga obrigatória.
-
-Preferência forte:
-
-- manter o funcionário em seu turno habitual sempre que possível;
-- quando houver deslocamento, deixá-lo visível no resultado.
-
-## Ordem de construção
-
-1. `temAptidao`
-2. `contarDiasTrabalhados`
-3. `temChoqueDeHorario`
-4. `respeitaLimiteEFolga`
-5. `podeTrabalhar`
-6. Montar um dia
-7. Montar uma semana
-8. Montar o mês
-9. Cobertura de faltas
-
-## Primeira peça: `temAptidao`
-
-Pergunta que a função responde:
-
-> O setor procurado está na lista de aptidões do funcionário?
-
-Entradas:
-
-- o funcionário, com sua lista de aptidões;
-- o setor específico que está sendo perguntado.
-
-Saída:
-
-- `true`, se o setor estiver na lista de aptidões;
-- `false`, se o setor não estiver na lista.
-
-Passos em português:
-
-1. Percorrer a lista de aptidões do funcionário, uma aptidão por vez.
-2. Comparar cada aptidão com o setor procurado.
-3. Se encontrar o setor, encerrar a busca e responder `true`.
-4. Se a lista terminar sem encontrar o setor, responder `false`.
-
-## Método de construção
-
-Cada função é escrita pelo método da tradução:
-
-1. Escrever os passos em português, como comentários.
-2. Traduzir um passo por vez para código.
-3. Executar e conferir o resultado.
-4. Apagar e reescrever para fixar o raciocínio.
-
-## Futuro
-
-Visão de produto para depois da lógica básica:
-
-- perfil da empresa para cadastrar, montar e aprovar escalas;
-- perfil do funcionário para acompanhar a própria escala e aceitar ou recusar coberturas;
-- servidor, banco de dados e notificações em tempo real.
-
-A intenção é um sistema só, com perfis e permissões diferentes, compartilhando as mesmas regras.
+Planned, not created yet: `src/escala.js`, `src/cobertura.js`, `testes/`.
