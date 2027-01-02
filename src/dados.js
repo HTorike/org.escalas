@@ -4,28 +4,31 @@ let setores = [
 
 ];
 
+let nomesSetores = new Set();
 let proximoIdSetor = 1;
 
 function adicionarSetor(nome) {
-    for(let i = 0; i < setores.length; i++) {
-        if(setores[i].nome === nome) {
-            return {
-                erro: " O setor " + nome + " já está cadastrado."
-            };            
+    let nomeLimpo = nome.replace(/[^a-zA-Z]/g, "");
+    let nomeNormalizado = nomeLimpo.toLowerCase();
+
+    if (nomesSetores.has(nomeNormalizado)) {
+        return {
+            erro: " O setor " + nomeNormalizado + " já está cadastrado."
         };
-    };
+    }
 
     let novoSetor = {
         id: proximoIdSetor,
-        nome: nome
+        nome: nomeNormalizado
     };
     proximoIdSetor++;
     setores.push(novoSetor);
+    nomesSetores.add(nomeNormalizado);
     return novoSetor;
 };
 
 console.log(adicionarSetor("Pista"));
-console.log(adicionarSetor("Pista"));
+console.log(adicionarSetor("PistA"));
 console.log(adicionarSetor("Loja"));
 console.log(adicionarSetor("RH"));
 console.log(adicionarSetor("Financeiro"));
@@ -71,23 +74,70 @@ console.log(adicionarTurno("Intermediário", "09:00", "20:00", {Pista: 1, Loja: 
 
 let funcionarios = [
 
-]
+];
 
 let proximoIdFuncionario = 1;
 
 function adicionarFuncionario(nomeCompleto, aptidoes, turnoHabitualId) {
     let turnoEncontrado = false;
+
     for (let i = 0; i < turnos.length; i++) {
         if (turnos[i].id === turnoHabitualId) {
             turnoEncontrado = true;
+            break;
         }
-    };
-    if (turnoEncontrado === false) {
-        return {
-            erro: "O turno habitual informado não existe."
-        };
-    };
-};
+    }
 
-console.log(adicionarFuncionario("Ana", ["Pista"], 1));
-console.log(adicionarFuncionario("Bruno", ["Loja"], 99));
+    if (!turnoEncontrado) {
+        return {
+            erro: "O turno habitual informadonão está cadastrado."
+        };
+    }
+
+    const aptidoesValidadas = [];
+
+    for (let i = 0; i < aptidoes.length; i++) {
+        let setorEncontrado = null;
+
+        for (let j = 0; j < setores.length; j++) {
+            if (
+                setores[j].nome.trim().toLowerCase() ===
+                aptidoes[i].trim().toLowerCase()
+            ) {
+                setorEncontrado = setores[j];
+                break;
+            }
+        }
+        if (!setorEncontrado) {
+            return {
+                erro: "A aptidão " + aptidoes[i] + " não está cadastrada."
+            };
+        }
+        aptidoesValidadas.push(setorEncontrado.nome);
+    }
+
+    const novoFuncionario = {
+        id: proximoIdFuncionario,
+        nomeCompleto: nomeCompleto,
+        aptidoes: aptidoesValidadas,
+        turnoHabitualId: turnoHabitualId,
+        ativo: true
+    };
+
+    proximoIdFuncionario++;
+    funcionarios.push(novoFuncionario);
+    return novoFuncionario;
+
+}
+
+console.log(adicionarFuncionario("Ana Souza", [" pista ", "LOJA"], 1));
+console.log(adicionarFuncionario("Bruno Lima", ["Pista", "Segurança"], 2));
+console.log(adicionarFuncionario("Carla Dias", ["RH"], 4));
+console.log(adicionarFuncionario("Diego Rocha", ["financeiro", "Pista"], 3));
+console.log(adicionarFuncionario("Ana Souza", ["pista"], 1));
+
+console.log(funcionarios);
+console.log({
+    quantidade: funcionarios.length,
+    proximoIdFuncionario: proximoIdFuncionario
+});
