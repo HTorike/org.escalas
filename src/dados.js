@@ -179,3 +179,23 @@ console.log(desativarFuncionario(1, "Ana Souza  "));
 console.log(desativarFuncionario(99, "Ana Souza"));
 console.log(funcionarios);
 
+//Função para listar os funcionários ativos
+
+function listarFuncionariosAtivos(funcionarios) {
+    let funcionariosAtivos = [];
+
+    for (let i = 0; i < funcionarios.length; i++) {
+        if (!funcionarios[i].ativo) {
+            continue;
+        }
+
+        funcionariosAtivos.push(funcionarios[i]);
+    }
+
+    return funcionariosAtivos;
+}
+
+console.log(listarFuncionariosAtivos(funcionarios));
+console.log(listarFuncionariosAtivos(funcionarios).length);
+console.log(listarFuncionariosAtivos(funcionarios).length);
+console.log(funcionarios.length);
