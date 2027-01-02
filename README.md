@@ -10,8 +10,8 @@
 flowchart LR
     A[✅ Month schedule map] --> B[✅ Data model]
     B --> C[✅ Flows and endpoints designed]
-    C --> D[🔨 In-memory registry]
-    D --> E[⏳ Schedule rules]
+    C --> D[✅ In-memory registry]
+    D --> E[🔨 Schedule rules]
     E --> F[⏳ Build the month schedule]
     F --> G[⏳ Absence coverage]
     G --> H[🔮 SQLite persistence]
@@ -45,19 +45,26 @@ flowchart LR
   - Uses the id plus full name as a safety check, ignoring letter case and surrounding spaces in the name
   - Returns an error and changes nothing when the id/name pair is not found or the employee is already inactive
   - Sets `ativo: false`, returns the updated employee, and never deletes the record
+- [x] **`listarFuncionariosAtivos(funcionarios)`** done, tested, and pushed to GitHub
+  - Receives the employee list and returns a fresh list containing only active employees
+  - Repeated calls do not duplicate employees, and the original registry is unchanged
+  - Returns an empty list when nobody is active
+- [x] `src/regras.js` — **`contarDiasTrabalhados(atribuicoes, funcionarioId)`** done and tested
+  - Derives the count from the assignment list instead of storing a worked-days total on the employee
+  - Multiple assignments on the same calendar day count as one worked day for the 5x2 rule
+  - Returns `0` when the employee is absent from the period or the assignment list is empty
 
 ## 🔨 In progress
 
-- [ ] In-memory registry (`src/dados.js`): **sectors ✅ → shifts ✅ → employees ✅ → deactivation ✅**
-  - Listing and searching records, especially active employees for schedule building, are still pending.
+- [ ] Schedule rules (`src/regras.js`): **qualifications ✅ → worked days ✅ → schedule clash → 5x2 limit → combined eligibility**
+  - The registry now supplies the active employees, and assignments supply the worked-days history.
 
 ## ⏳ Pending — the MVP path
 
 ### Registry
-- [ ] List and search records, including active employees for schedule building
+- [ ] Search records by id when schedule building and persistence need direct lookup
 
 ### Rules (`src/regras.js`)
-- [ ] `contarDiasTrabalhados` — receives everyone's assignment list plus the employee, returns how many days they worked
 - [ ] `temChoqueDeHorario` — schedule clash check
 - [ ] `respeitaLimiteEFolga` — never more than 5 worked days, mandatory day off after reaching 5
 - [ ] `podeTrabalhar` — combines the rules above into a single answer
@@ -84,10 +91,11 @@ flowchart LR
 | Id generation | A per-entity counter that only moves forward and never reuses an id, like database autoincrement |
 | Registry contract | Receives only user-provided data, returns the created record `{ id, ... }`; a duplicate returns `{ erro: "..." }` and stores nothing |
 | Day off | The absence of an assignment that day, not a record of its own |
+| Worked days | Calculated from assignments by `funcionarioId`; multiple assignments on the same calendar day count once |
+| Assignment date | Full date in `YYYY-MM-DD` format in current tests, so month boundaries cannot merge different days |
 
 ## ❓ Decisions still open
 
-- [ ] Does an assignment's `dia` start as a day-of-month number or a full date?
 - [ ] Do qualifications store the sector name or the sector `id`?
 - [ ] Does `minimoPorSetor` stay inside Shift or become its own entity?
 
@@ -108,8 +116,8 @@ flowchart LR
 org-escalas/
 ├── README.md          ✅ English README and project status
 └── src/
-    ├── regras.js      ✅ temAptidao
-    └── dados.js       ✅ sector, shift, and employee registry plus employee deactivation
+    ├── regras.js      ✅ temAptidao and contarDiasTrabalhados
+    └── dados.js       ✅ sector, shift, and employee registry, deactivation, and active-employee listing
 ```
 
 Planned, not created yet: `src/escala.js`, `src/cobertura.js`, `testes/`.
