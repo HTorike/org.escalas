@@ -106,10 +106,7 @@ flowchart LR
 
 ```text
 org-escalas/
-├── README.md          ✅ current repository README
-├── README.en.md       ✅ English README
-├── STATUS.md          ✅ Portuguese status
-├── STATUS.en.md       ✅ English status
+├── README.md          ✅ English README and project status
 └── src/
     ├── regras.js      ✅ temAptidao
     └── dados.js       ✅ sector, shift, and employee registry plus employee deactivation
