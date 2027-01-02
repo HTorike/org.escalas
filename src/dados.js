@@ -141,3 +141,41 @@ console.log({
     quantidade: funcionarios.length,
     proximoIdFuncionario: proximoIdFuncionario
 });
+
+//função para desativar funcionário
+
+function desativarFuncionario(id, nomeCompleto) {
+    let nomeInformado = nomeCompleto.trim().toLowerCase();
+    let funcionarioEncontrado = null;
+
+    for (let i = 0; i < funcionarios.length; i++) {
+        let nomeCadastrado = funcionarios[i].nomeCompleto.trim().toLowerCase();
+
+        if (funcionarios[i].id === id && nomeCadastrado === nomeInformado) {
+            funcionarioEncontrado = funcionarios[i];
+            break;
+        }
+    }
+
+    if (!funcionarioEncontrado) {
+        return {
+            erro: "Funcionário não encontrado com o ID e nome informados."
+        };
+    }
+
+    if (!funcionarioEncontrado.ativo) {
+        return {
+            erro: "O funcionário já está inativo."
+        };
+    }
+
+    funcionarioEncontrado.ativo = false;
+    return funcionarioEncontrado;
+}
+
+console.log(desativarFuncionario(1, " Carlinhos Maia "));
+console.log(desativarFuncionario(1, "Ana Souza"));
+console.log(desativarFuncionario(1, "Ana Souza  "));
+console.log(desativarFuncionario(99, "Ana Souza"));
+console.log(funcionarios);
+

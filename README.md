@@ -1,8 +1,8 @@
-# ⛽ Gas Station Schedule Organizer — project status
+# ⛽ Gas Station Schedule Organizer
 
 > An app for building work schedules for gas stations, respecting sector qualifications, minimum coverage, and Brazil's 5x2 rest rules.
 > **Current phase:** Phase 0 — pure JavaScript domain logic, no interface and no server yet. The core comes first; interface, API, and database come later, calling the same functions.
-> *Updated on Dec 29, 2026.*
+> *Updated on Jan 2, 2027.*
 
 ## 🗺️ Where we are
 
@@ -29,23 +29,32 @@ flowchart LR
 ### Code
 - [x] `src/regras.js` — **`temAptidao(funcionario, setor)`** done and tested
   - Ana with qualifications `["Pista"]` → `true` for `"Pista"`, `false` for `"Loja"`
-- [x] `src/dados.js` — in-memory base started: `setores` list + `proximoIdSetor` counter
+- [x] `src/dados.js` — in-memory base with lists and id counters for sectors, shifts, and employees
 - [x] **`adicionarSetor(nome)`** done and tested
-  - Pista → `{ id: 1, nome: "Pista" }`
-  - Pista again → `{ erro: "O setor Pista já está cadastrado." }`
-  - Loja, RH, Financeiro → ids 2, 3, and 4, with no duplicate Pista
+  - Standardizes sector names to lowercase and blocks duplicates
+  - Pista, Loja, RH, and Financeiro → ids 1, 2, 3, and 4; a case variation of Pista is rejected
+- [x] **`adicionarTurno(nome, inicio, fim, minimoPorSetor)`** done and tested
+  - A duplicate shift is defined by the same start and end times
+  - Minimum coverage per sector is stored as an object; the total is calculated when needed
+- [x] **`adicionarFuncionario(nomeCompleto, aptidoes, turnoHabitualId)`** done, tested, and pushed to GitHub
+  - Validates the shift by `id` and every qualification against registered sectors
+  - Ignores letter case and surrounding spaces when checking qualifications
+  - Stores the registered sector name, starts with `ativo: true`, and allows duplicate names with different ids
+  - A validation error stores no employee and consumes no id
+- [x] **`desativarFuncionario(id, nomeCompleto)`** done and tested
+  - Uses the id plus full name as a safety check, ignoring letter case and surrounding spaces in the name
+  - Returns an error and changes nothing when the id/name pair is not found or the employee is already inactive
+  - Sets `ativo: false`, returns the updated employee, and never deletes the record
 
 ## 🔨 In progress
 
-- [ ] In-memory registry (`src/dados.js`), in this order: **sectors ✅ → shifts → employees**
-  - The order follows dependencies: an employee holds qualifications (sectors) and a habitual shift, so both must exist first to be validated.
+- [ ] In-memory registry (`src/dados.js`): **sectors ✅ → shifts ✅ → employees ✅ → deactivation ✅**
+  - Listing and searching records, especially active employees for schedule building, are still pending.
 
 ## ⏳ Pending — the MVP path
 
 ### Registry
-- [ ] `adicionarTurno` — same pattern as sector, with `nome`, `inicio`, `fim`, and `minimoPorSetor`
-- [ ] `adicionarFuncionario` — validates qualifications and habitual shift against existing records
-- [ ] List, search, and deactivate records (`ativo: false`, without erasing history)
+- [ ] List and search records, including active employees for schedule building
 
 ### Rules (`src/regras.js`)
 - [ ] `contarDiasTrabalhados` — receives everyone's assignment list plus the employee, returns how many days they worked
@@ -86,20 +95,24 @@ flowchart LR
 
 > Review agreement: every piece of code is reviewed for what could break it in the future. These items were identified and **deliberately postponed** to focus on the MVP.
 
-- [ ] **Exact name comparison** — `"pista"`, `"PISTA"`, and `" Pista "` still create duplicates. Designed fix: `trim()` + lowercase comparison on both sides, store the cleaned name.
-- [ ] **Empty or non-text names** — `adicionarSetor("")` and `adicionarSetor(123)` are still accepted. Fix: validate first and return `{ erro: ... }`.
-- [ ] **Accents and inner spaces** — `"Písta"` ≠ `"Pista"`. Future fix: strip accents in the comparison version.
-- [ ] **Persistence** — the list and the id counter must be saved and restored together, or SQLite takes over counting; otherwise ids repeat after a restart.
+- [ ] **Sector-name normalization** — on Jan 2, 2027, Patrick decided to skip refining this for now because this is an MVP, and said he has a better idea for handling it later. Sector names are currently stored in lowercase after removing every character outside A-Z/a-z, which can erase accents, spaces, numbers, and punctuation and can accept an empty normalized name.
+- [ ] **Name consistency across modules** — sectors and qualifications are stored in lowercase, while current `minimoPorSetor` keys and the exact comparison in `temAptidao` still use capitalized names. Resolve this together with normalization, before schedule building depends on those lookups.
+- [ ] **Empty or non-text names** — invalid input can still be accepted or break normalization. Fix: validate first and return `{ erro: ... }`.
+- [ ] **Accents and inner spaces** — there is not yet one complete, shared rule. Resolve together with normalization.
+- [ ] **Duplicated sector state** — the `setores` list and the `nomesSetores` set must stay synchronized through removal, editing, and persistence.
+- [ ] **Persistence** — lists and id counters must be saved and restored together, or SQLite takes over counting; otherwise ids repeat after a restart.
 
 ## 📁 Current structure
 
 ```text
 org-escalas/
-├── README.md          ✅ map and decisions
-├── STATUS.md          ✅ this file
+├── README.md          ✅ current repository README
+├── README.en.md       ✅ English README
+├── STATUS.md          ✅ Portuguese status
+├── STATUS.en.md       ✅ English status
 └── src/
     ├── regras.js      ✅ temAptidao
-    └── dados.js       🔨 adicionarSetor done; shifts and employees next
+    └── dados.js       ✅ sector, shift, and employee registry plus employee deactivation
 ```
 
 Planned, not created yet: `src/escala.js`, `src/cobertura.js`, `testes/`.
